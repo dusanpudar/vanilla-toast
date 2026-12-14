@@ -200,6 +200,8 @@
           <button type="button" class="dd-opt" role="option" data-val="minimal" aria-selected="false"><span>minimal</span><span style="width:10px;height:10px;border-radius:50%;background:#fafafa"></span></button>
         </div>
       </div>
+
+      <button type="button" class="btn" id="btnSound" aria-pressed="true">Sound: On</button>
     </div>
 
     <pre class="code-box"><code id="snippet"></code></pre>
@@ -207,15 +209,17 @@
 
   <script src="./vanilla-toast.global.js"></script>
   <script>
-    const state = { position: "bottom-right", theme: "graphite" };
+    const state = { position: "bottom-right", theme: "graphite", sound: true };
     const toaster = window.VanillaToast.createToaster(state);
     const snippetEl = document.getElementById("snippet");
+    const soundBtn = document.getElementById("btnSound");
 
     function updateSnippet() {
       snippetEl.textContent =
 `const toast = createToaster({
   position: "${state.position}",
   theme: "${state.theme}",
+  sound: ${state.sound},
   duration: 4000,
 });
 
@@ -224,6 +228,13 @@ toast.success("Production build is live on pudar.me.", {
 });`;
     }
     updateSnippet();
+
+    soundBtn.addEventListener("click", () => {
+      state.sound = toaster.setSound(!state.sound);
+      soundBtn.setAttribute("aria-pressed", String(state.sound));
+      soundBtn.textContent = state.sound ? "Sound: On" : "Sound: Off";
+      updateSnippet();
+    });
 
     function initDropdown(rootId, valueId, onChange) {
       const root = document.getElementById(rootId);
