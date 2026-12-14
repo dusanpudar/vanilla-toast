@@ -43,6 +43,7 @@ export interface ToasterConfig {
   duration?: number;
   maxVisible?: number;
   pauseOnHover?: boolean;
+  dismissOnEscape?: boolean;
   onDismiss?: (id: string) => void;
   document?: Document;
 }

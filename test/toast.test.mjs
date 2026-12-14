@@ -63,10 +63,22 @@ function createMockDocument() {
 
   const body = new MockElement("body");
   body.parentNode = { dummy: true };
+  const docListeners = {};
   return {
     body,
     documentElement: body,
     createElement: (tag) => new MockElement(tag),
+    addEventListener: (type, fn) => {
+      docListeners[type] = docListeners[type] || [];
+      docListeners[type].push(fn);
+    },
+    removeEventListener: (type, fn) => {
+      if (!docListeners[type]) return;
+      docListeners[type] = docListeners[type].filter((f) => f !== fn);
+    },
+    dispatchKeydown: (key) => {
+      (docListeners.keydown || []).forEach((fn) => fn({ key }));
+    },
   };
 }
 
@@ -147,4 +159,18 @@ test("handles action button callbacks and position/theme updates", () => {
   assert.equal(region.getAttribute("data-vt-pos"), "bottom-left");
   assert.equal(region.getAttribute("data-vt-theme"), "midnight");
   toast.destroy();
+});
+
+test("dismisses newest toast on Escape key and cleans up listener on destroy", () => {
+  const doc = createMockDocument();
+  const toast = createToaster({ document: doc, duration: 0 });
+  toast.info("First");
+  toast.info("Second");
+  assert.equal(toast.size, 2);
+
+  doc.dispatchKeydown("Escape");
+  assert.equal(toast.size, 1);
+
+  toast.destroy();
+  assert.equal(toast.size, 0);
 });

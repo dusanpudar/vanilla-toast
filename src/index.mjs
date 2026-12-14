@@ -17,12 +17,24 @@ export function createToaster(initialOptions = {}) {
     duration: Number.isFinite(initialOptions.duration) ? Math.max(0, initialOptions.duration) : 4000,
     maxVisible: Number.isFinite(initialOptions.maxVisible) ? Math.max(1, initialOptions.maxVisible) : 5,
     pauseOnHover: initialOptions.pauseOnHover !== false,
+    dismissOnEscape: initialOptions.dismissOnEscape !== false,
     onDismiss: typeof initialOptions.onDismiss === "function" ? initialOptions.onDismiss : null,
   };
 
   let seq = 0;
   let region = null;
   const active = new Map();
+
+  function onKeyDown(e) {
+    if (e.key === "Escape" && active.size > 0) {
+      const latestId = [...active.keys()].pop();
+      if (latestId) dismiss(latestId);
+    }
+  }
+
+  if (doc && config.dismissOnEscape && typeof doc.addEventListener === "function") {
+    doc.addEventListener("keydown", onKeyDown);
+  }
 
   function ensureRegion() {
     if (!doc) throw new Error("vanilla-toast requires a DOM document");
@@ -171,6 +183,9 @@ export function createToaster(initialOptions = {}) {
 
   function destroy() {
     clear();
+    if (doc && config.dismissOnEscape && typeof doc.removeEventListener === "function") {
+      doc.removeEventListener("keydown", onKeyDown);
+    }
     if (region && region.parentNode) region.parentNode.removeChild(region);
     region = null;
   }
