@@ -1,3 +1,4 @@
+const SVG_NS = "http://www.w3.org/2000/svg";
 const VALID_TYPES = new Set(["info", "success", "warning", "error"]);
 const VALID_POSITIONS = new Set([
   "top-right",
@@ -8,6 +9,37 @@ const VALID_POSITIONS = new Set([
   "bottom-center",
 ]);
 const VALID_THEMES = new Set(["graphite", "midnight", "light"]);
+
+const ICON_PATHS = {
+  info: ["M12 16v-4", "M12 8h.01", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18"],
+  success: ["M5 12l5 5l10 -10"],
+  warning: ["M12 9v4", "M12 17h.01", "M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"],
+  error: ["M18 6l-12 12", "M6 6l12 12"],
+};
+
+function createIcon(doc, type) {
+  const badge = doc.createElement("span");
+  badge.className = "vt-icon-badge";
+  badge.setAttribute("aria-hidden", "true");
+  if (typeof doc.createElementNS !== "function") return badge;
+
+  const svg = doc.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "vt-icon");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+
+  for (const d of ICON_PATHS[type] || ICON_PATHS.info) {
+    const path = doc.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+  }
+  badge.appendChild(svg);
+  return badge;
+}
 
 export function createToaster(initialOptions = {}) {
   const doc = initialOptions.document || (typeof document !== "undefined" ? document : null);
@@ -58,7 +90,7 @@ export function createToaster(initialOptions = {}) {
     const remove = () => {
       if (entry.el.parentNode) entry.el.parentNode.removeChild(entry.el);
     };
-    setTimeout(remove, 190);
+    setTimeout(remove, 230);
     if (config.onDismiss) config.onDismiss(id);
     return true;
   }
@@ -100,9 +132,7 @@ export function createToaster(initialOptions = {}) {
     el.setAttribute("aria-live", type === "error" || type === "warning" ? "assertive" : "polite");
     el.setAttribute("aria-atomic", "true");
 
-    const dot = doc.createElement("span");
-    dot.className = "vt-dot";
-    dot.setAttribute("aria-hidden", "true");
+    const iconBadge = createIcon(doc, type);
 
     const body = doc.createElement("div");
     body.className = "vt-body";
@@ -146,9 +176,20 @@ export function createToaster(initialOptions = {}) {
       actions.appendChild(closeBtn);
     }
 
-    el.appendChild(dot);
+    el.appendChild(iconBadge);
     el.appendChild(body);
     el.appendChild(actions);
+
+    if (duration > 0) {
+      const bar = doc.createElement("span");
+      bar.className = "vt-progress";
+      bar.setAttribute("aria-hidden", "true");
+      if (bar.style && typeof bar.style.setProperty === "function") {
+        bar.style.setProperty("--vt-dur", `${duration}ms`);
+      }
+      el.appendChild(bar);
+    }
+
     host.appendChild(el);
 
     if (typeof requestAnimationFrame === "function") {
