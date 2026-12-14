@@ -22,6 +22,7 @@ A lightweight notification library with frosted-glass surfaces, SVG status icons
 - [Overview](#overview)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
+- [Previews](#previews)
 - [Getting Started](#getting-started)
 - [Project Structure](#project-structure)
 - [License & Credits](#license--credits)
@@ -46,6 +47,12 @@ Any application using plain HTML, ES modules, CommonJS, or TypeScript can drop i
 - **Library:** Vanilla JavaScript (`ES2022`), CSS3 Custom Properties, SVG (`createElementNS`), Web Audio API
 - **Build & Testing:** Node.js (`>=20`), `node:test` test runner, custom zero-dependency build script (`scripts/build.mjs`)
 - **CI & Hosting:** GitHub Actions (Node 20 & 22 matrix), GitHub Pages (`demo/index.html`)
+
+## Previews
+
+<div align="center">
+  <img src=".github/assets/preview.png" width="900" alt="vanilla-toast interactive playground showing frosted-glass toast notifications and theme switcher">
+</div>
 
 ## Getting Started
 
