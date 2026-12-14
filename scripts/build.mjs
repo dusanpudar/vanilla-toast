@@ -20,7 +20,7 @@ fs.writeFileSync(path.join(dist, "vanilla-toast.global.js"), globalBundle, "utf8
 
 const dts = `export type ToastType = "info" | "success" | "warning" | "error";
 export type ToastPosition = "top-right" | "top-left" | "top-center" | "bottom-right" | "bottom-left" | "bottom-center";
-export type ToastTheme = "graphite" | "midnight" | "light";
+export type ToastTheme = "graphite" | "midnight" | "light" | "sunset" | "ocean" | "minimal";
 
 export interface ToastAction {
   label: string;
