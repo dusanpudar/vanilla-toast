@@ -34,6 +34,7 @@ export interface ToastOptions {
   type?: ToastType;
   duration?: number;
   dismissible?: boolean;
+  sound?: boolean;
   action?: ToastAction;
 }
 
@@ -44,6 +45,7 @@ export interface ToasterConfig {
   maxVisible?: number;
   pauseOnHover?: boolean;
   dismissOnEscape?: boolean;
+  sound?: boolean;
   onDismiss?: (id: string) => void;
   document?: Document;
 }
@@ -58,6 +60,7 @@ export interface Toaster {
   clear(): void;
   setPosition(position: ToastPosition): ToastPosition;
   setTheme(theme: ToastTheme): ToastTheme;
+  setSound(enabled: boolean): boolean;
   destroy(): void;
   readonly size: number;
 }

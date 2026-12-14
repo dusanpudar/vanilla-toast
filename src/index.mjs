@@ -17,6 +17,41 @@ const ICON_PATHS = {
   error: ["M18 6l-12 12", "M6 6l12 12"],
 };
 
+const CHIMES = {
+  info: [[523.25, 0, 0.11]],
+  success: [[523.25, 0, 0.09], [659.25, 0.07, 0.14]],
+  warning: [[440, 0, 0.09], [392, 0.08, 0.14]],
+  error: [[329.63, 0, 0.1], [246.94, 0.09, 0.16]],
+};
+
+let sharedAudioCtx = null;
+
+function playChime(type) {
+  try {
+    const AudioCtx = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
+    if (!AudioCtx) return;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx.state === "suspended" && typeof sharedAudioCtx.resume === "function") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    const notes = CHIMES[type] || CHIMES.info;
+    const now = sharedAudioCtx.currentTime;
+    for (const [freq, offset, dur] of notes) {
+      const osc = sharedAudioCtx.createOscillator();
+      const gain = sharedAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + offset);
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.04, now + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+      osc.connect(gain);
+      gain.connect(sharedAudioCtx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + dur + 0.02);
+    }
+  } catch (e) { /* audio blocked or unsupported */ }
+}
+
 function createIcon(doc, type) {
   const badge = doc.createElement("span");
   badge.className = "vt-icon-badge";
@@ -50,6 +85,7 @@ export function createToaster(initialOptions = {}) {
     maxVisible: Number.isFinite(initialOptions.maxVisible) ? Math.max(1, initialOptions.maxVisible) : 5,
     pauseOnHover: initialOptions.pauseOnHover !== false,
     dismissOnEscape: initialOptions.dismissOnEscape !== false,
+    sound: Boolean(initialOptions.sound),
     onDismiss: typeof initialOptions.onDismiss === "function" ? initialOptions.onDismiss : null,
   };
 
@@ -111,6 +147,11 @@ export function createToaster(initialOptions = {}) {
     config.theme = theme;
     if (region) region.setAttribute("data-vt-theme", theme);
     return theme;
+  }
+
+  function setSound(enabled) {
+    config.sound = Boolean(enabled);
+    return config.sound;
   }
 
   function show(input, opts = {}) {
@@ -218,6 +259,9 @@ export function createToaster(initialOptions = {}) {
     }
 
     active.set(id, entry);
+    if (options.sound !== undefined ? Boolean(options.sound) : config.sound) {
+      playChime(type);
+    }
     startTimer();
     return id;
   }
@@ -241,6 +285,7 @@ export function createToaster(initialOptions = {}) {
     clear,
     setPosition,
     setTheme,
+    setSound,
     destroy,
     get size() {
       return active.size;

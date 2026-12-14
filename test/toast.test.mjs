@@ -182,3 +182,13 @@ test("dismisses newest toast on Escape key and cleans up listener on destroy", (
   toast.destroy();
   assert.equal(toast.size, 0);
 });
+
+test("supports sound option and setSound without AudioContext", () => {
+  const doc = createMockDocument();
+  const toast = createToaster({ document: doc, duration: 0, sound: true });
+  toast.success("Chime test");
+  assert.equal(toast.size, 1);
+  assert.equal(toast.setSound(false), false);
+  assert.equal(toast.setSound(true), true);
+  toast.destroy();
+});
