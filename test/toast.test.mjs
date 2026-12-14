@@ -160,6 +160,12 @@ test("handles action button callbacks and position/theme updates", () => {
   toast.setTheme("midnight");
   assert.equal(region.getAttribute("data-vt-pos"), "bottom-left");
   assert.equal(region.getAttribute("data-vt-theme"), "midnight");
+  toast.setTheme("sunset");
+  assert.equal(region.getAttribute("data-vt-theme"), "sunset");
+  toast.setTheme("ocean");
+  assert.equal(region.getAttribute("data-vt-theme"), "ocean");
+  toast.setTheme("minimal");
+  assert.equal(region.getAttribute("data-vt-theme"), "minimal");
   toast.destroy();
 });
 

@@ -8,7 +8,7 @@ const VALID_POSITIONS = new Set([
   "bottom-left",
   "bottom-center",
 ]);
-const VALID_THEMES = new Set(["graphite", "midnight", "light"]);
+const VALID_THEMES = new Set(["graphite", "midnight", "light", "sunset", "ocean", "minimal"]);
 
 const ICON_PATHS = {
   info: ["M12 16v-4", "M12 8h.01", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18"],
