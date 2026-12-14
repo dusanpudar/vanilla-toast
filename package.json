@@ -1,0 +1,47 @@
+{
+  "name": "vanilla-toast",
+  "version": "1.0.0",
+  "description": "Zero-dependency, accessible, CSP-safe toast notifications in pure Vanilla JS and CSS variables.",
+  "main": "./dist/vanilla-toast.cjs",
+  "module": "./dist/vanilla-toast.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/vanilla-toast.mjs",
+      "require": "./dist/vanilla-toast.cjs"
+    },
+    "./css": "./dist/vanilla-toast.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run build && npm test"
+  },
+  "keywords": [
+    "toast",
+    "snackbar",
+    "notification",
+    "vanilla-js",
+    "zero-dependency",
+    "accessible",
+    "a11y",
+    "csp-safe"
+  ],
+  "author": "Dušan Pudar <contact@pudar.me> (https://pudar.me/)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dusanpudar/vanilla-toast.git"
+  },
+  "homepage": "https://dusanpudar.github.io/vanilla-toast/",
+  "engines": {
+    "node": ">=20"
+  }
+}

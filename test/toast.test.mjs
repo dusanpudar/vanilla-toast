@@ -1,0 +1,150 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createToaster } from "../src/index.mjs";
+
+function createMockDocument() {
+  class MockElement {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase();
+      this.children = [];
+      this.attrs = {};
+      this.listeners = {};
+      this.parentNode = null;
+      this._text = "";
+      this.classList = {
+        set: new Set(),
+        add: (...c) => c.forEach((x) => this.classList.set.add(x)),
+        remove: (...c) => c.forEach((x) => this.classList.set.delete(x)),
+        contains: (c) => this.classList.set.has(c),
+      };
+    }
+    set className(v) {
+      this.classList.set = new Set(String(v).split(/\s+/).filter(Boolean));
+    }
+    get className() {
+      return [...this.classList.set].join(" ");
+    }
+    set textContent(v) {
+      this._text = String(v);
+    }
+    get textContent() {
+      return this._text + this.children.map((c) => c.textContent).join("");
+    }
+    setAttribute(k, v) {
+      this.attrs[k] = String(v);
+    }
+    getAttribute(k) {
+      return this.attrs[k] ?? null;
+    }
+    appendChild(child) {
+      child.parentNode = this;
+      this.children.push(child);
+      return child;
+    }
+    removeChild(child) {
+      const i = this.children.indexOf(child);
+      if (i !== -1) {
+        this.children.splice(i, 1);
+        child.parentNode = null;
+      }
+      return child;
+    }
+    addEventListener(type, fn) {
+      this.listeners[type] = this.listeners[type] || [];
+      this.listeners[type].push(fn);
+    }
+    click() {
+      (this.listeners.click || []).forEach((fn) => fn());
+    }
+    get isConnected() {
+      return this.parentNode !== null;
+    }
+  }
+
+  const body = new MockElement("body");
+  body.parentNode = { dummy: true };
+  return {
+    body,
+    documentElement: body,
+    createElement: (tag) => new MockElement(tag),
+  };
+}
+
+test("creates accessible status/alert toasts and escapes XSS via textContent", () => {
+  const doc = createMockDocument();
+  const toast = createToaster({ document: doc, duration: 0 });
+
+  const id1 = toast.success("<script>alert(1)</script>", { title: "Saved" });
+  const id2 = toast.error("Failed to save");
+  assert.equal(toast.size, 2);
+
+  const region = doc.body.children[0];
+  assert.equal(region.children.length, 2);
+  const t1 = region.children[0];
+  const t2 = region.children[1];
+
+  assert.equal(t1.getAttribute("role"), "status");
+  assert.equal(t1.getAttribute("aria-live"), "polite");
+  assert.equal(t2.getAttribute("role"), "alert");
+  assert.equal(t2.getAttribute("aria-live"), "assertive");
+  assert.ok(t1.textContent.includes("<script>alert(1)</script>"));
+  assert.ok(id1 !== id2);
+  toast.destroy();
+});
+
+test("enforces maxVisible stack limit and dismiss/clear", () => {
+  const doc = createMockDocument();
+  const dismissed = [];
+  const toast = createToaster({
+    document: doc,
+    duration: 0,
+    maxVisible: 2,
+    onDismiss: (id) => dismissed.push(id),
+  });
+
+  const a = toast.info("One");
+  const b = toast.info("Two");
+  const c = toast.info("Three");
+
+  assert.equal(toast.size, 2);
+  assert.deepEqual(dismissed, [a]);
+  assert.equal(toast.dismiss(b), true);
+  assert.equal(toast.dismiss("missing"), false);
+  assert.equal(toast.size, 1);
+
+  toast.clear();
+  assert.equal(toast.size, 0);
+  assert.deepEqual(dismissed, [a, b, c]);
+  toast.destroy();
+});
+
+test("handles action button callbacks and position/theme updates", () => {
+  const doc = createMockDocument();
+  const toast = createToaster({ document: doc, duration: 0, position: "top-right", theme: "light" });
+  let clicked = 0;
+
+  toast.warning("Archived item", {
+    action: {
+      label: "Undo",
+      onClick: () => { clicked++; },
+    },
+  });
+
+  const region = doc.body.children[0];
+  assert.equal(region.getAttribute("data-vt-pos"), "top-right");
+  assert.equal(region.getAttribute("data-vt-theme"), "light");
+
+  const toastEl = region.children[0];
+  const actionsEl = toastEl.children[2];
+  const actionBtn = actionsEl.children[0];
+  actionBtn.click();
+
+  assert.equal(clicked, 1);
+  assert.equal(toast.size, 0);
+
+  toast.setPosition("bottom-left");
+  toast.setTheme("midnight");
+  assert.equal(region.getAttribute("data-vt-pos"), "bottom-left");
+  assert.equal(region.getAttribute("data-vt-theme"), "midnight");
+  toast.destroy();
+});
