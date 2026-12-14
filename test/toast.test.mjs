@@ -11,6 +11,7 @@ function createMockDocument() {
       this.listeners = {};
       this.parentNode = null;
       this._text = "";
+      this.style = { setProperty: () => {} };
       this.classList = {
         set: new Set(),
         add: (...c) => c.forEach((x) => this.classList.set.add(x)),
@@ -68,6 +69,7 @@ function createMockDocument() {
     body,
     documentElement: body,
     createElement: (tag) => new MockElement(tag),
+    createElementNS: (_ns, tag) => new MockElement(tag),
     addEventListener: (type, fn) => {
       docListeners[type] = docListeners[type] || [];
       docListeners[type].push(fn);

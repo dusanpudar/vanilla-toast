@@ -6,82 +6,295 @@
   <title>vanilla-toast — Interactive Playground</title>
   <link rel="stylesheet" href="./vanilla-toast.css">
   <style>
+    :root {
+      --bg: #17191c;
+      --surface: #1e2126;
+      --surface-2: #242830;
+      --fg: #f4f6f8;
+      --muted: #9aa4b2;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #a6e22e;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #17191c;
-      color: #f3f5f7;
+      background:
+        radial-gradient(640px 360px at 50% 0%, rgba(166, 226, 46, 0.08), transparent 70%),
+        var(--bg);
+      color: var(--fg);
       min-height: 100vh;
       display: grid;
       place-items: center;
       padding: 24px;
     }
     .card {
-      width: min(680px, 100%);
-      background: #1e2126;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 28px;
+      width: min(720px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
     }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    p { margin: 0 0 20px; color: #9aa4b2; line-height: 1.5; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    button, select {
+    .eyebrow {
+      margin: 0 0 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 22px; color: var(--muted); line-height: 1.55; font-size: 15px; }
+    .lead a { color: var(--accent); text-decoration: none; }
+    .lead a:hover { text-decoration: underline; }
+    .group-label {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .btn {
       font: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
+      font-weight: 500;
       padding: 9px 14px;
-      border-radius: 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+    .btn:hover { background: #2c313b; border-color: rgba(255, 255, 255, 0.2); transform: translateY(-1px); }
+    .btn-accent {
+      background: var(--accent);
+      color: #15171a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-accent:hover { background: #b4ec42; border-color: #b4ec42; }
+
+    /* Custom dropdowns matching pudar.me dark-glass aesthetic */
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .dd { position: relative; }
+    .dd-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+      font: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+      min-width: 175px;
+      justify-content: space-between;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .dd-btn:hover, .dd-btn[aria-expanded="true"] {
+      border-color: rgba(166, 226, 46, 0.55);
+      background: #292e37;
+    }
+    .dd-label { color: var(--muted); font-size: 12px; margin-right: 4px; }
+    .dd-caret { width: 14px; height: 14px; opacity: 0.7; transition: transform 150ms ease; }
+    .dd-btn[aria-expanded="true"] .dd-caret { transform: rotate(180deg); }
+    .dd-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 100%;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(26, 29, 34, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #272b31;
-      color: #f3f5f7;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(14px);
+      z-index: 40;
+      display: grid;
+      gap: 2px;
+    }
+    .dd-menu[hidden] { display: none; }
+    .dd-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      font-size: 13px;
+      text-align: left;
       cursor: pointer;
     }
-    button:hover { background: #323740; }
-    .accent { background: #a6e22e; color: #17191c; border-color: #a6e22e; font-weight: 600; }
-    .accent:hover { background: #b4ec42; }
-    a { color: #a6e22e; }
+    .dd-opt:hover { background: rgba(255, 255, 255, 0.08); }
+    .dd-opt[aria-selected="true"] {
+      color: var(--accent);
+      background: rgba(166, 226, 46, 0.1);
+      font-weight: 600;
+    }
+    .code-box {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #141619;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #d6dde6;
+      overflow-x: auto;
+    }
   </style>
 </head>
 <body>
   <main class="card">
+    <p class="eyebrow">// zero-dependency · csp-safe · accessible</p>
     <h1>vanilla-toast</h1>
-    <p>Zero-dependency, accessible, CSP-safe toast notifications in pure Vanilla JS and CSS variables. Built by <a href="https://pudar.me/">Dušan Pudar</a>.</p>
+    <p class="lead">Frosted-glass toast notifications with SVG status icons, live duration progress bars, keyboard <code>Escape</code> dismiss, and zero <code>innerHTML</code>. Built by <a href="https://pudar.me/">Dušan Pudar</a>.</p>
+
+    <p class="group-label">Trigger notification</p>
     <div class="row">
-      <button type="button" class="accent" id="btnSuccess">Success toast</button>
-      <button type="button" id="btnInfo">Info + Action</button>
-      <button type="button" id="btnWarning">Warning</button>
-      <button type="button" id="btnError">Error</button>
-      <button type="button" id="btnClear">Clear all</button>
+      <button type="button" class="btn btn-accent" id="btnSuccess">Deploy live</button>
+      <button type="button" class="btn" id="btnInfo">Archived + Undo</button>
+      <button type="button" class="btn" id="btnWarning">SSL reminder</button>
+      <button type="button" class="btn" id="btnError">Webhook failed</button>
+      <button type="button" class="btn" id="btnClear">Clear all</button>
     </div>
-    <div class="row">
-      <select id="posSelect" aria-label="Position">
-        <option value="bottom-right" selected>bottom-right</option>
-        <option value="bottom-left">bottom-left</option>
-        <option value="bottom-center">bottom-center</option>
-        <option value="top-right">top-right</option>
-        <option value="top-left">top-left</option>
-        <option value="top-center">top-center</option>
-      </select>
-      <select id="themeSelect" aria-label="Theme">
-        <option value="graphite" selected>graphite</option>
-        <option value="midnight">midnight</option>
-        <option value="light">light</option>
-      </select>
+
+    <p class="group-label">Position &amp; theme</p>
+    <div class="controls">
+      <div class="dd" id="ddPos">
+        <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
+          <span><span class="dd-label">Position</span><strong id="posVal">bottom-right</strong></span>
+          <svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6l6 -6"/></svg>
+        </button>
+        <div class="dd-menu" role="listbox" hidden>
+          <button type="button" class="dd-opt" role="option" data-val="bottom-right" aria-selected="true">bottom-right</button>
+          <button type="button" class="dd-opt" role="option" data-val="bottom-left" aria-selected="false">bottom-left</button>
+          <button type="button" class="dd-opt" role="option" data-val="bottom-center" aria-selected="false">bottom-center</button>
+          <button type="button" class="dd-opt" role="option" data-val="top-right" aria-selected="false">top-right</button>
+          <button type="button" class="dd-opt" role="option" data-val="top-left" aria-selected="false">top-left</button>
+          <button type="button" class="dd-opt" role="option" data-val="top-center" aria-selected="false">top-center</button>
+        </div>
+      </div>
+
+      <div class="dd" id="ddTheme">
+        <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">
+          <span><span class="dd-label">Theme</span><strong id="themeVal">graphite</strong></span>
+          <svg class="dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6l6 -6"/></svg>
+        </button>
+        <div class="dd-menu" role="listbox" hidden>
+          <button type="button" class="dd-opt" role="option" data-val="graphite" aria-selected="true">graphite</button>
+          <button type="button" class="dd-opt" role="option" data-val="midnight" aria-selected="false">midnight</button>
+          <button type="button" class="dd-opt" role="option" data-val="light" aria-selected="false">light</button>
+        </div>
+      </div>
     </div>
+
+    <pre class="code-box"><code id="snippet"></code></pre>
   </main>
+
   <script src="./vanilla-toast.global.js"></script>
   <script>
-    const toaster = window.VanillaToast.createToaster({ position: "bottom-right", theme: "graphite" });
-    document.getElementById("btnSuccess").addEventListener("click", () => toaster.success("Changes saved and published.", { title: "Published" }));
-    document.getElementById("btnInfo").addEventListener("click", () => toaster.info("Message archived.", {
-      title: "Archived",
-      action: { label: "Undo", onClick: () => toaster.success("Restored!") },
-    }));
-    document.getElementById("btnWarning").addEventListener("click", () => toaster.warning("Domain expires in 11 days.", { title: "Reminder" }));
-    document.getElementById("btnError").addEventListener("click", () => toaster.error("Request timed out. Please retry.", { title: "Error" }));
+    const state = { position: "bottom-right", theme: "graphite" };
+    const toaster = window.VanillaToast.createToaster(state);
+    const snippetEl = document.getElementById("snippet");
+
+    function updateSnippet() {
+      snippetEl.textContent =
+`const toast = createToaster({
+  position: "${state.position}",
+  theme: "${state.theme}",
+  duration: 4000,
+});
+
+toast.success("Production build is live on pudar.me.", {
+  title: "Deployment complete",
+});`;
+    }
+    updateSnippet();
+
+    function initDropdown(rootId, valueId, onChange) {
+      const root = document.getElementById(rootId);
+      const btn = root.querySelector(".dd-btn");
+      const menu = root.querySelector(".dd-menu");
+      const valEl = document.getElementById(valueId);
+
+      const close = () => {
+        btn.setAttribute("aria-expanded", "false");
+        menu.hidden = true;
+      };
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = btn.getAttribute("aria-expanded") === "true";
+        document.querySelectorAll(".dd-btn[aria-expanded='true']").forEach((other) => {
+          if (other !== btn) {
+            other.setAttribute("aria-expanded", "false");
+            other.nextElementSibling.hidden = true;
+          }
+        });
+        btn.setAttribute("aria-expanded", String(!open));
+        menu.hidden = open;
+      });
+
+      menu.querySelectorAll(".dd-opt").forEach((opt) => {
+        opt.addEventListener("click", () => {
+          const val = opt.dataset.val;
+          menu.querySelectorAll(".dd-opt").forEach((o) => o.setAttribute("aria-selected", String(o === opt)));
+          valEl.textContent = val;
+          close();
+          onChange(val);
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!root.contains(e.target)) close();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+      });
+    }
+
+    initDropdown("ddPos", "posVal", (v) => {
+      state.position = v;
+      toaster.setPosition(v);
+      updateSnippet();
+    });
+
+    initDropdown("ddTheme", "themeVal", (v) => {
+      state.theme = v;
+      toaster.setTheme(v);
+      updateSnippet();
+    });
+
+    document.getElementById("btnSuccess").addEventListener("click", () =>
+      toaster.success("Production build is live on pudar.me.", { title: "Deployment complete" })
+    );
+    document.getElementById("btnInfo").addEventListener("click", () =>
+      toaster.info("Invoice #2048 moved to archive.", {
+        title: "Archived",
+        action: { label: "Undo", onClick: () => toaster.success("Invoice #2048 restored.", { title: "Restored" }) },
+      })
+    );
+    document.getElementById("btnWarning").addEventListener("click", () =>
+      toaster.warning("SSL certificate renews automatically in 11 days.", { title: "Certificate check" })
+    );
+    document.getElementById("btnError").addEventListener("click", () =>
+      toaster.error("Webhook endpoint returned HTTP 504.", {
+        title: "Delivery failed",
+        action: { label: "Retry", onClick: () => toaster.info("Retrying webhook delivery…", { title: "Queued" }) },
+      })
+    );
     document.getElementById("btnClear").addEventListener("click", () => toaster.clear());
-    document.getElementById("posSelect").addEventListener("change", (e) => toaster.setPosition(e.target.value));
-    document.getElementById("themeSelect").addEventListener("change", (e) => toaster.setTheme(e.target.value));
   </script>
 </body>
 </html>
