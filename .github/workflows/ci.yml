@@ -42,7 +42,7 @@ jobs:
           cp demo/index.html _site/index.html
           cp dist/vanilla-toast.css _site/vanilla-toast.css
           cp dist/vanilla-toast.global.js _site/vanilla-toast.global.js
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
