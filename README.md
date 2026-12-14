@@ -1,26 +1,74 @@
+<div align="center">
+
 # vanilla-toast
 
-Zero-dependency, accessible, CSP-safe toast notifications in pure Vanilla JS and CSS variables.
+**Zero-dependency, accessible, CSP-safe toast notifications in pure Vanilla JS and CSS variables.**
 
-- **Live Demo:** https://dusanpudar.github.io/vanilla-toast/
-- **Author:** [Dušan Pudar](https://pudar.me/)
+A lightweight notification library with frosted-glass surfaces, SVG status icons, live duration progress bars, optional Web Audio chimes, and six built-in CSS themes. Ships as ESM, CommonJS, and IIFE browser bundles with TypeScript declarations.
+
+[![CI](https://github.com/dusanpudar/vanilla-toast/actions/workflows/ci.yml/badge.svg)](https://github.com/dusanpudar/vanilla-toast/actions/workflows/ci.yml)
+![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-C5F467?labelColor=17191C)
+![CSP safe: no innerHTML](https://img.shields.io/badge/CSP-safe-C5F467?labelColor=17191C)
+![License: MIT](https://img.shields.io/badge/license-MIT-F3F4F2?labelColor=17191C)
+
+[Live Playground](https://dusanpudar.github.io/vanilla-toast/) · [Security Policy](./SECURITY.md) · [Portfolio](https://pudar.me)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Project Structure](#project-structure)
+- [License & Credits](#license--credits)
+
+## Overview
+
+`vanilla-toast` provides toast and snackbar notifications without framework runtimes, icon packs, or external audio files. It is built for strict `Content-Security-Policy` environments where `innerHTML` and `'unsafe-inline'` scripts are disallowed.
+
+Any application using plain HTML, ES modules, CommonJS, or TypeScript can drop it in directly and style it through CSS custom properties.
 
 ## Features
 
-- **Zero dependencies** — pure ES module (`ESM`), CommonJS (`CJS`), browser global (`IIFE`), and TypeScript declarations (`.d.ts`).
-- **CSP & XSS safe** — never uses `innerHTML` or `eval`; all strings are written strictly via `textContent`.
-- **Accessible** — uses `role="status"` (`aria-live="polite"`) for info/success and `role="alert"` (`aria-live="assertive"`) for warning/error, plus `prefers-reduced-motion` support.
-- **Ergonomic** — pause-on-hover/focus, `maxVisible` stack cap, optional action buttons, 6 positions, and 3 CSS-variable themes (`graphite`, `midnight`, `light`).
+- **CSP and XSS safe:** Renders every title, message, and action label via `textContent` and `createElementNS`, with zero `innerHTML` or `eval`.
+- **Accessible by default:** Uses `role="status"` (`aria-live="polite"`) for info/success, `role="alert"` (`aria-live="assertive"`) for warning/error, `Escape` key dismissal, pause-on-hover/focus, and `prefers-reduced-motion`.
+- **Six themes and six positions:** Includes `graphite`, `midnight`, `light`, `sunset`, `ocean`, and `minimal` themes across `top-*` and `bottom-*` viewport positions.
+- **Duration progress and actions:** Displays a rounded progress bar that pauses on hover/focus and supports interactive action pills such as `Undo` or `Retry`.
+- **Optional Web Audio chimes:** Synthesizes subtle notification tones per severity via `AudioContext` when `sound: true` is enabled, requiring zero audio assets.
+- **Triple module packaging:** Builds `ESM` (`dist/vanilla-toast.mjs`), `CommonJS` (`dist/vanilla-toast.cjs`), `IIFE` (`dist/vanilla-toast.global.js`), CSS (`dist/vanilla-toast.css`), and `dist/index.d.ts`.
 
-## Installation
+## Tech Stack
+
+- **Library:** Vanilla JavaScript (`ES2022`), CSS3 Custom Properties, SVG (`createElementNS`), Web Audio API
+- **Build & Testing:** Node.js (`>=20`), `node:test` test runner, custom zero-dependency build script (`scripts/build.mjs`)
+- **CI & Hosting:** GitHub Actions (Node 20 & 22 matrix), GitHub Pages (`demo/index.html`)
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** `>=20`
+
+### Installation
+
+```bash
+git clone https://github.com/dusanpudar/vanilla-toast.git
+cd vanilla-toast
+```
+
+Or install via npm:
 
 ```bash
 npm install vanilla-toast
 ```
 
-Or include `dist/vanilla-toast.css` and `dist/vanilla-toast.global.js` directly in HTML.
+### Usage
 
-## Quick Start
+#### Library API
 
 ```js
 import { createToaster } from "vanilla-toast";
@@ -29,32 +77,54 @@ import "vanilla-toast/css";
 const toast = createToaster({
   position: "bottom-right",
   theme: "graphite",
+  sound: true,
   duration: 4000,
   maxVisible: 5,
 });
 
-toast.success("Changes saved.", { title: "Saved" });
-toast.error("Something went wrong.");
-
-toast.info("Item archived", {
-  action: {
-    label: "Undo",
-    onClick: () => toast.success("Restored!"),
-  },
+toast.success("Production build is live.", { title: "Deployed" });
+toast.info("Invoice archived.", {
+  title: "Archived",
+  action: { label: "Undo", onClick: () => toast.success("Restored!") },
 });
 ```
 
-## Security
-
-See [SECURITY.md](./SECURITY.md). All user-supplied strings are rendered using `textContent` only, making it safe under strict `Content-Security-Policy` headers without `'unsafe-inline'`.
-
-## Development
+#### Local Development & Verification
 
 ```bash
-npm run build
-npm test
+npm run build    # Build ESM, CJS, IIFE, CSS, and .d.ts into dist/
+npm test         # Run node:test unit tests
+npm run check    # Run build and tests together
 ```
 
-## License
+## Project Structure
 
-[MIT](./LICENSE) © Dušan Pudar
+```text
+vanilla-toast/
+├── .github/
+│   ├── workflows/ci.yml      Node 20/22 test matrix and GitHub Pages deploy
+│   └── dependabot.yml        Weekly GitHub Actions updates
+├── demo/
+│   └── index.html            Interactive playground published to GitHub Pages
+├── scripts/
+│   └── build.mjs             Generates dist/ bundles and TypeScript types
+├── src/
+│   ├── index.mjs             Toaster factory, DOM builder, Escape & Web Audio logic
+│   └── vanilla-toast.css     Themes, layout, frosted-glass styling, progress animation
+├── test/
+│   └── toast.test.mjs        Unit tests using node:test and a mock DOM
+├── LICENSE                   MIT License
+├── SECURITY.md               CSP/XSS guarantees and vulnerability reporting
+├── package.json
+└── README.md
+```
+
+## License & Credits
+
+Licensed under the [MIT License](./LICENSE).
+
+© 2026 [Dušan Pudar](https://pudar.me).
+
+---
+
+Built with care.
