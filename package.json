@@ -1,6 +1,6 @@
 {
   "name": "vanilla-toast",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency, accessible, CSP-safe toast notifications in pure Vanilla JS and CSS variables.",
   "main": "./dist/vanilla-toast.cjs",
   "module": "./dist/vanilla-toast.mjs",
