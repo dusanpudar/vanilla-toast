@@ -11,10 +11,10 @@ const VALID_POSITIONS = new Set([
 const VALID_THEMES = new Set(["graphite", "midnight", "light", "sunset", "ocean", "minimal"]);
 
 const ICON_PATHS = {
-  info: ["M12 16v-4", "M12 8h.01", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18"],
-  success: ["M5 12l5 5l10 -10"],
-  warning: ["M12 9v4", "M12 17h.01", "M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"],
-  error: ["M18 6l-12 12", "M6 6l12 12"],
+  info: ["M12 11v5", "M12 7.5h.01"],
+  success: ["M5.5 12.5l4.2 4.2L18.5 7.5"],
+  warning: ["M12 7.5v5.5", "M12 16.5h.01"],
+  error: ["M16.5 7.5l-9 9", "M7.5 7.5l9 9"],
 };
 
 const CHIMES = {
@@ -63,7 +63,7 @@ function createIcon(doc, type) {
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-width", "2.6");
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
 

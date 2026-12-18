@@ -33,6 +33,7 @@
   --vt-info: #2563eb;
   --vt-warning: #d97706;
   --vt-error: #dc2626;
+  --vt-icon-fg: #ffffff;
 }
 
 [data-vt-theme="sunset"] {
@@ -138,21 +139,19 @@
 }
 
 .vt-icon-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
   display: grid;
   place-items: center;
-  color: var(--vt-tone);
-  background: color-mix(in srgb, var(--vt-tone) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--vt-tone) 28%, transparent);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--vt-tone) 18%, transparent);
+  color: var(--vt-icon-fg, #141619);
+  background: var(--vt-tone);
   flex-shrink: 0;
 }
 
 .vt-icon {
-  width: 17px;
-  height: 17px;
+  width: 12px;
+  height: 12px;
   display: block;
 }
 
@@ -170,10 +169,15 @@
 
 .vt-message {
   margin: 3px 0 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
-  color: var(--vt-muted);
+  color: var(--vt-fg);
+  opacity: 0.9;
   overflow-wrap: anywhere;
+}
+
+.vt-message:first-child {
+  margin-top: 0;
 }
 
 .vt-actions {
@@ -211,8 +215,13 @@
 .vt-close {
   border-color: transparent;
   color: var(--vt-muted);
-  padding: 6px 8px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
   font-size: 15px;
+}
 }
 
 .vt-close:hover {
