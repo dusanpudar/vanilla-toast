@@ -11,7 +11,7 @@ A lightweight notification library with frosted-glass surfaces, SVG status icons
 ![CSP safe: no innerHTML](https://img.shields.io/badge/CSP-safe-C5F467?labelColor=17191C)
 ![License: MIT](https://img.shields.io/badge/license-MIT-F3F4F2?labelColor=17191C)
 
-[Live Playground](https://dusanpudar.github.io/vanilla-toast/) · [Security Policy](./SECURITY.md) · [Portfolio](https://pudar.me)
+[Live Playground](https://pudar.me/vanilla-toast/) · [Security Policy](./SECURITY.md) · [Portfolio](https://pudar.me)
 
 </div>
 
