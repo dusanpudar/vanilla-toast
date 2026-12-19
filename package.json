@@ -40,7 +40,7 @@
     "type": "git",
     "url": "https://github.com/dusanpudar/vanilla-toast.git"
   },
-  "homepage": "https://dusanpudar.github.io/vanilla-toast/",
+  "homepage": "https://pudar.me/vanilla-toast/",
   "engines": {
     "node": ">=20"
   }
