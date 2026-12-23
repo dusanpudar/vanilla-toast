@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/assets/preview.jpg" width="880" alt="vanilla-toast interactive playground preview">
+
 # vanilla-toast
 
 **Zero-dependency, accessible, CSP-safe toast notifications in pure Vanilla JS and CSS variables.**
