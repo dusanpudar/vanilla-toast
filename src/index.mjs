@@ -240,15 +240,16 @@ export function createToaster(initialOptions = {}) {
     }
 
     const entry = { el, timer: null };
-    const startTimer = () => {
-      if (duration <= 0) return;
-      entry.timer = setTimeout(() => dismiss(id), duration);
-    };
     const pauseTimer = () => {
       if (entry.timer) {
         clearTimeout(entry.timer);
         entry.timer = null;
       }
+    };
+    const startTimer = () => {
+      pauseTimer();
+      if (duration <= 0 || !active.has(id)) return;
+      entry.timer = setTimeout(() => dismiss(id), duration);
     };
 
     if (config.pauseOnHover && duration > 0) {

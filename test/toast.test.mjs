@@ -57,6 +57,9 @@ function createMockDocument() {
     click() {
       (this.listeners.click || []).forEach((fn) => fn());
     }
+    dispatch(type) {
+      (this.listeners[type] || []).forEach((fn) => fn());
+    }
     get isConnected() {
       return this.parentNode !== null;
     }
@@ -191,4 +194,55 @@ test("supports sound option and setSound without AudioContext", () => {
   assert.equal(toast.setSound(false), false);
   assert.equal(toast.setSound(true), true);
   toast.destroy();
+});
+
+test("pauseOnHover clears prior timer on resume and ignores events after dismiss", () => {
+  const doc = createMockDocument();
+  const scheduled = [];
+  const cleared = [];
+  const origSetTimeout = globalThis.setTimeout;
+  const origClearTimeout = globalThis.clearTimeout;
+  let fakeId = 1000;
+
+  globalThis.setTimeout = (fn, ms) => {
+    const handle = ++fakeId;
+    scheduled.push({ handle, ms });
+    return handle;
+  };
+  globalThis.clearTimeout = (handle) => {
+    cleared.push(handle);
+  };
+
+  try {
+    const toast = createToaster({ document: doc, duration: 4000, pauseOnHover: true });
+    const id = toast.info("Hover test");
+    const toastEl = doc.body.children[0].children[0];
+
+    // Initial auto-dismiss timer scheduled
+    assert.equal(scheduled.filter((t) => t.ms === 4000).length, 1);
+    const firstHandle = scheduled[0].handle;
+
+    // Duplicate mouseleave/focusout clears the previous timer before scheduling a new one
+    toastEl.dispatch("mouseleave");
+    assert.ok(cleared.includes(firstHandle));
+    assert.equal(scheduled.filter((t) => t.ms === 4000).length, 2);
+    const secondHandle = scheduled[1].handle;
+
+    toastEl.dispatch("focusout");
+    assert.ok(cleared.includes(secondHandle));
+    assert.equal(scheduled.filter((t) => t.ms === 4000).length, 3);
+    const thirdHandle = scheduled[2].handle;
+
+    // Dismissing cancels the active timer and ignores subsequent mouseleave/focusout
+    assert.equal(toast.dismiss(id), true);
+    assert.ok(cleared.includes(thirdHandle));
+    const countBefore = scheduled.filter((t) => t.ms === 4000).length;
+    toastEl.dispatch("mouseleave");
+    toastEl.dispatch("focusout");
+    assert.equal(scheduled.filter((t) => t.ms === 4000).length, countBefore);
+    toast.destroy();
+  } finally {
+    globalThis.setTimeout = origSetTimeout;
+    globalThis.clearTimeout = origClearTimeout;
+  }
 });
