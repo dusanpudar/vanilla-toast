@@ -1,5 +1,5 @@
 {
-  "name": "vanilla-toast",
+  "name": "@dusanpudar/vanilla-toast",
   "version": "1.1.0",
   "description": "Zero-dependency, accessible, CSP-safe toast notifications in pure Vanilla JS and CSS variables.",
   "main": "./dist/vanilla-toast.cjs",
@@ -34,7 +34,7 @@
     "a11y",
     "csp-safe"
   ],
-  "author": "Dušan Pudar <contact@pudar.me> (https://pudar.me/)",
+  "author": "Dušan Pudar <dusan@pudar.me> (https://pudar.me/)",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -43,5 +43,8 @@
   "homepage": "https://pudar.me/vanilla-toast/",
   "engines": {
     "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
