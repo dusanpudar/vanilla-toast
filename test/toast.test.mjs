@@ -241,8 +241,28 @@ test("pauseOnHover clears prior timer on resume and ignores events after dismiss
     toastEl.dispatch("focusout");
     assert.equal(scheduled.filter((t) => t.ms === 4000).length, countBefore);
     toast.destroy();
+
+    // destroy() clears pending 230ms leave-animation timers
+    const leaveHandles = scheduled.filter((t) => t.ms === 230).map((t) => t.handle);
+    assert.ok(leaveHandles.length > 0);
+    assert.ok(leaveHandles.every((h) => cleared.includes(h)));
   } finally {
     globalThis.setTimeout = origSetTimeout;
     globalThis.clearTimeout = origClearTimeout;
   }
+});
+
+test("rebinds Escape listener when toaster is reused after destroy()", () => {
+  const doc = createMockDocument();
+  const toast = createToaster({ document: doc, duration: 0 });
+
+  toast.info("First");
+  toast.destroy();
+  assert.equal(toast.size, 0);
+
+  toast.info("After destroy");
+  assert.equal(toast.size, 1);
+  doc.dispatchKeydown("Escape");
+  assert.equal(toast.size, 0);
+  toast.destroy();
 });

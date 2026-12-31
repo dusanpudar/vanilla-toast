@@ -91,7 +91,9 @@ export function createToaster(initialOptions = {}) {
 
   let seq = 0;
   let region = null;
+  let keyBound = false;
   const active = new Map();
+  const leaveTimers = new Set();
 
   function onKeyDown(e) {
     if (e.key === "Escape" && active.size > 0) {
@@ -100,12 +102,16 @@ export function createToaster(initialOptions = {}) {
     }
   }
 
-  if (doc && config.dismissOnEscape && typeof doc.addEventListener === "function") {
-    doc.addEventListener("keydown", onKeyDown);
+  function bindKeyListener() {
+    if (!keyBound && doc && config.dismissOnEscape && typeof doc.addEventListener === "function") {
+      doc.addEventListener("keydown", onKeyDown);
+      keyBound = true;
+    }
   }
 
   function ensureRegion() {
     if (!doc) throw new Error("vanilla-toast requires a DOM document");
+    bindKeyListener();
     if (region && region.isConnected !== false) return region;
     region = doc.createElement("section");
     region.className = "vt-region";
@@ -123,10 +129,13 @@ export function createToaster(initialOptions = {}) {
     if (entry.timer) clearTimeout(entry.timer);
     entry.el.classList.remove("is-visible");
     entry.el.classList.add("is-leaving");
+    let leaveTimer = null;
     const remove = () => {
+      if (leaveTimer !== null) leaveTimers.delete(leaveTimer);
       if (entry.el.parentNode) entry.el.parentNode.removeChild(entry.el);
     };
-    setTimeout(remove, 230);
+    leaveTimer = setTimeout(remove, 230);
+    leaveTimers.add(leaveTimer);
     if (config.onDismiss) config.onDismiss(id);
     return true;
   }
@@ -269,8 +278,11 @@ export function createToaster(initialOptions = {}) {
 
   function destroy() {
     clear();
-    if (doc && config.dismissOnEscape && typeof doc.removeEventListener === "function") {
+    for (const timer of leaveTimers) clearTimeout(timer);
+    leaveTimers.clear();
+    if (keyBound && doc && typeof doc.removeEventListener === "function") {
       doc.removeEventListener("keydown", onKeyDown);
+      keyBound = false;
     }
     if (region && region.parentNode) region.parentNode.removeChild(region);
     region = null;
